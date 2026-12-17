@@ -25,6 +25,7 @@ body {
   pointer-events: none;
 }
 
+/* ===== INTRO OVERLAY ===== */
 #intro-overlay {
   position: fixed;
   inset: 0;
@@ -81,6 +82,74 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ===== ALBUM ẢNH ===== */
+.album-section {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+.album-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--pink);
+  margin-bottom: 30px;
+}
+.album-scroll {
+  width: 100%;
+  max-width: 700px;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  position: relative;
+}
+.album-track {
+  display: flex;
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.album-track img {
+  flex-shrink: 0;
+  width: 700px;
+  height: 500px;
+  object-fit: cover;
+  display: block;
+}
+.album-counter {
+  margin-top: 15px;
+  font-size: 1.1rem;
+  opacity: .8;
+}
+.album-controls {
+  display: flex;
+  gap: 15px;
+  margin-top: 15px;
+  justify-content: center;
+}
+.album-btn {
+  font-size: 1.3rem;
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--pink);
+  border-radius: 50%;
+  background: rgba(255, 107, 157, .15);
+  color: var(--pink);
+  cursor: pointer;
+  transition: all .3s;
+}
+.album-btn:hover {
+  background: var(--pink);
+  color: #fff;
+}
+.album-continue {
+  margin-top: 30px;
+}
+
+/* ===== NỘI DUNG CHÍNH ===== */
 #main-content { position: relative; z-index: 1; }
 section {
   min-height: 100vh;
@@ -302,6 +371,10 @@ section {
 }
 
 @media (max-width: 600px) {
+  .album-track img {
+    width: 100vw;
+    height: 400px;
+  }
   .gallery { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .letter { padding: 28px 22px; font-size: 1rem; }
 }

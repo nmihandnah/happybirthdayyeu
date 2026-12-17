@@ -4,9 +4,25 @@ const CONFIG = {
   herName: 'Em Yêu',
   typedMessage: 'Chúc em sinh nhật vui vẻ, luôn cười tươi như hôm mình gặp nhau nhé 💕',
   musicSrc: 'music.mp3',
-  localStorageKey: 'birthday_photos_v1'
+  localStorageKey: 'birthday_photos_v1',
+  albumPhotos: [
+    // THAY ĐỔI ĐƯỜNG DẪN ẢNH Ở ĐÂY — thêm 50 ảnh của bạn
+    'photo1.jpg', 'photo2.jpg', 'photo3.jpg', 'photo4.jpg', 'photo5.jpg',
+    'photo6.jpg', 'photo7.jpg', 'photo8.jpg', 'photo9.jpg', 'photo10.jpg',
+    'photo11.jpg', 'photo12.jpg', 'photo13.jpg', 'photo14.jpg', 'photo15.jpg',
+    'photo16.jpg', 'photo17.jpg', 'photo18.jpg', 'photo19.jpg', 'photo20.jpg',
+    'photo21.jpg', 'photo22.jpg', 'photo23.jpg', 'photo24.jpg', 'photo25.jpg',
+    'photo26.jpg', 'photo27.jpg', 'photo28.jpg', 'photo29.jpg', 'photo30.jpg',
+    'photo31.jpg', 'photo32.jpg', 'photo33.jpg', 'photo34.jpg', 'photo35.jpg',
+    'photo36.jpg', 'photo37.jpg', 'photo38.jpg', 'photo39.jpg', 'photo40.jpg',
+    'photo41.jpg', 'photo42.jpg', 'photo43.jpg', 'photo44.jpg', 'photo45.jpg',
+    'photo46.jpg', 'photo47.jpg', 'photo48.jpg', 'photo49.jpg', 'photo50.jpg'
+  ]
 };
 
+/* ================================================
+   1. SCENE 3D NỀN: tim xoay + hạt tim bay lên
+   ================================================ */
 const canvas = document.getElementById('bg3d');
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -131,7 +147,11 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+/* ================================================
+   2. INTRO: mở quà → hiện album
+   ================================================ */
 const intro = document.getElementById('intro-overlay');
+const albumSection = document.getElementById('album-section');
 const mainContent = document.getElementById('main-content');
 const music = document.getElementById('bg-music');
 const musicBtn = document.getElementById('music-btn');
@@ -144,10 +164,10 @@ document.getElementById('start-btn').addEventListener('click', () => {
   setTimeout(() => {
     intro.classList.add('fade-out');
     setTimeout(() => { intro.style.display = 'none'; }, 1000);
-    mainContent.classList.remove('hidden');
+    albumSection.classList.remove('hidden');
     musicBtn.classList.remove('hidden');
     playMusic();
-    typeMessage();
+    initAlbum();
   }, 600);
 });
 
@@ -161,92 +181,26 @@ musicBtn.addEventListener('click', () => {
   else { music.pause(); musicBtn.textContent = '🔇'; }
 });
 
-function typeMessage() {
-  const el = document.getElementById('typed-message');
-  let i = 0;
-  (function type() {
-    if (i < CONFIG.typedMessage.length) {
-      el.textContent += CONFIG.typedMessage[i++];
-      setTimeout(type, 55);
-    }
-  })();
-}
+/* ================================================
+   3. ALBUM ẢNH CHẠY TỰ ĐỘNG
+   ================================================ */
+const albumTrack = document.getElementById('album-track');
+const albumCurrent = document.getElementById('album-current');
+const albumTotal = document.getElementById('album-total');
+let albumIndex = 0;
+let albumPaused = false;
+let albumInterval = null;
 
-function fireConfetti(intensity = 1) {
-  const defaults = { spread: 70, ticks: 220, gravity: 0.9, scalar: 1.1 };
-  confetti({ ...defaults, particleCount: Math.round(120 * intensity), origin: { y: 0.7 } });
-  setTimeout(() => confetti({ ...defaults, particleCount: Math.round(60 * intensity), angle: 60, origin: { x: 0 } }), 250);
-  setTimeout(() => confetti({ ...defaults, particleCount: Math.round(60 * intensity), angle: 120, origin: { x: 1 } }), 450);
-}
-document.getElementById('confetti-btn').addEventListener('click', () => fireConfetti(1.5));
-
-document.getElementById('blow-btn').addEventListener('click', function () {
-  document.getElementById('cake').classList.add('blown');
-  this.textContent = '🎂 Ước đi, nến tắt rồi!';
-  fireConfetti(1);
-});
-
-const gallery = document.getElementById('gallery');
-const fileInput = document.getElementById('photo-upload');
-
-function loadPhotos() {
-  try { return JSON.parse(localStorage.getItem(CONFIG.localStorageKey)) || []; }
-  catch { return []; }
-}
-function savePhotos(photos) {
-  try { localStorage.setItem(CONFIG.localStorageKey, JSON.stringify(photos)); }
-  catch { alert('Bộ nhớ trình duyệt đầy rồi 😢 Xóa bớt ảnh cũ nhé!'); }
-}
-
-function renderPhotos() {
-  gallery.innerHTML = '';
-  loadPhotos().forEach((src, idx) => {
-    const card = document.createElement('div');
-    card.className = 'photo-card';
-    card.style.animationDelay = idx * 0.1 + 's';
-    card.innerHTML = '<img src="' + src + '" alt="Kỷ niệm"><button class="del" title="Xóa ảnh">✕</button>';
-    card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect();
-      const rx = ((e.clientY - r.top) / r.height - 0.5) * -18;
-      const ry = ((e.clientX - r.left) / r.width - 0.5) * 18;
-      card.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) scale(1.05)';
-    });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-    card.querySelector('.del').addEventListener('click', () => {
-      const photos = loadPhotos();
-      photos.splice(idx, 1);
-      savePhotos(photos);
-      renderPhotos();
-    });
-    gallery.appendChild(card);
-  });
-}
-
-fileInput.addEventListener('change', e => {
-  const files = [...e.target.files];
-  const photos = loadPhotos();
-  let loaded = 0;
-  files.forEach(file => {
-    if (!file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = img.width * scale;
-        c.height = img.height * scale;
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        photos.push(c.toDataURL('image/jpeg', 0.82));
-        if (++loaded === files.length) { savePhotos(photos); renderPhotos(); }
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-  e.target.value = '';
-});
-
-renderPhotos();
-
-document.querySelector('.name-text').textContent = CONFIG.herName + ' 💖';
+function initAlbum() {
+  // Tạo ảnh trong album
+  CONFIG.albumPhotos.forEach((src, i) => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = 'Kỷ niệm ' + (i + 1);
+    img.onerror = function() {
+      // Nếu ảnh lỗi, dùng ảnh placeholder màu hồng
+      this.src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500">' +
+        '<rect fill="%23ff6b9d" width="700" height="500"/>' +
+        '<text x="350" y="250" text-anchor="middle" fill="white" font-size="40" font-family="sans-serif">' +
+        '💕
