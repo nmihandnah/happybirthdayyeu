@@ -10,7 +10,7 @@
 </head>
 <body>
 
-<!-- ===== MÀN HÌNH MỞ QUÀ ===== -->
+<!-- MÀN HÌNH MỞ QUÀ -->
 <div id="intro-overlay">
   <div class="intro-content">
     <div class="gift-box" id="gift-box">🎁</div>
@@ -20,31 +20,35 @@
   </div>
 </div>
 
-<!-- ===== NỀN 3D ===== -->
+<!-- NỀN 3D -->
 <canvas id="bg3d"></canvas>
 
-<!-- ===== ALBUM ẢNH QUÁ KHỨ (chạy trước) ===== -->
+<!-- ALBUM DẢI FILM (CINEMATIC) -->
 <section id="album-section" class="album-section hidden">
-  <h2 class="album-title">Những khoảnh khắc của chúng ta 💕</h2>
-  <div class="album-scroll">
-    <div class="album-track" id="album-track"></div>
+  <div class="cinema-header">
+    <h2 class="album-title">Hồi Ơn 🎞️</h2>
+    <p class="cinema-subtitle">Kéo hoặc nhấn nút để ngắm lại những khoảnh khắc của ta</p>
   </div>
-  <div class="album-counter">
-    <span id="album-current">1</span> / <span id="album-total">50</span>
+  
+  <div class="cinema-stage">
+    <div class="film-rail" id="film-rail">
+      <!-- Ảnh sẽ được JS thêm vào đây -->
+    </div>
   </div>
-  <div class="album-controls">
-    <button id="album-prev" class="album-btn">◀</button>
-    <button id="album-pause" class="album-btn">⏸</button>
-    <button id="album-next" class="album-btn">▶</button>
+
+  <div class="cinema-controls">
+    <button id="film-prev" class="film-btn">◀</button>
+    <button id="film-pause" class="film-btn">⏸</button>
+    <button id="film-next" class="film-btn">▶</button>
   </div>
-  <button id="album-next-section" class="btn-primary album-continue">
+
+  <button id="album-next-section" class="btn-primary film-continue">
     Tiếp tục xem lời chúc →
   </button>
 </section>
 
-<!-- ===== PHẦN SINH NHẬT (chạy sau album) ===== -->
+<!-- PHẦN SINH NHẬT -->
 <main id="main-content" class="hidden">
-
   <section class="hero">
     <h1 class="glow-text">Chúc Mừng Sinh Nhật</h1>
     <h2 class="name-text">Em Yêu 💖</h2>
@@ -82,10 +86,8 @@
     </div>
     <button id="confetti-btn" class="btn-primary">🎉 Bấm đi, có bất ngờ!</button>
   </section>
-
 </main>
 
-<!-- ===== NÚT BẬT/TẮT NHẠC ===== -->
 <button id="music-btn" class="music-btn hidden" title="Bật/tắt nhạc">🔊</button>
 
 <audio id="bg-music" loop preload="auto">

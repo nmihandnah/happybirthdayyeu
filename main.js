@@ -5,8 +5,8 @@ const CONFIG = {
   typedMessage: 'Chúc em sinh nhật vui vẻ, luôn cười tươi như hôm mình gặp nhau nhé 💕',
   musicSrc: 'music.mp3',
   localStorageKey: 'birthday_photos_v1',
+  // ĐỔI ẢNH Ở ĐÂY — càng nhiều càng đẹp
   albumPhotos: [
-    // THAY ĐỔI ĐƯỜNG DẪN ẢNH Ở ĐÂY — thêm ảnh của bạn (bao nhiêu cũng được)
     'photo1.jpg', 'photo2.jpg', 'photo3.jpg', 'photo4.jpg', 'photo5.jpg',
     'photo6.jpg', 'photo7.jpg', 'photo8.jpg', 'photo9.jpg', 'photo10.jpg',
     'photo11.jpg', 'photo12.jpg', 'photo13.jpg', 'photo14.jpg', 'photo15.jpg',
@@ -148,17 +148,15 @@ window.addEventListener('resize', () => {
 });
 
 /* ================================================
-   2. Luồng chính: Mở quà → Album → Sinh nhật
+   2. LUỒNG CHÍNH
    ================================================ */
 const intro = document.getElementById('intro-overlay');
 const albumSection = document.getElementById('album-section');
 const mainContent = document.getElementById('main-content');
 const music = document.getElementById('bg-music');
 const musicBtn = document.getElementById('music-btn');
-
 let musicStarted = false;
 
-// --- Nhấn mở quà → hiện album ---
 document.getElementById('start-btn').addEventListener('click', () => {
   const gift = document.getElementById('gift-box');
   gift.textContent = '💖';
@@ -170,8 +168,8 @@ document.getElementById('start-btn').addEventListener('click', () => {
     setTimeout(() => { intro.style.display = 'none'; }, 1000);
     albumSection.classList.remove('hidden');
     musicBtn.classList.remove('hidden');
-    startMusic();          // nhạc bật ngay từ album
-    initAlbum();           // bắt đầu chạy album
+    startMusic();
+    initFilmStrip();
     setTimeout(() => {
       intro.classList.add('hidden');
       intro.style.display = 'none';
@@ -191,89 +189,148 @@ musicBtn.addEventListener('click', () => {
   else { music.pause(); musicBtn.textContent = '🔇'; }
 });
 
-// --- Album xong → vào phần sinh nhật ---
 document.getElementById('album-next-section').addEventListener('click', () => {
-  stopAlbum();
+  stopFilmAuto();
   albumSection.classList.add('fade-out');
   setTimeout(() => {
     albumSection.classList.add('hidden');
     mainContent.classList.remove('hidden');
     mainContent.classList.add('fade-in');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    typeMessage();          // bắt đầu gõ chữ
-    fireConfetti(1.5);      // ăn mừng bước sang sinh nhật
+    typeMessage();
+    fireConfetti(1.5);
   }, 900);
 });
 
 /* ================================================
-   3. ALBUM ẢNH CHẠY TỰ ĐỘNG
+   3. FILM STRIP 3D (DẢI FILM)
    ================================================ */
-const albumTrack = document.getElementById('album-track');
-const albumCurrent = document.getElementById('album-current');
-const albumTotal = document.getElementById('album-total');
-let albumIndex = 0;
-let albumPaused = false;
-let albumInterval = null;
-
+const filmRail = document.getElementById('film-rail');
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500">' +
-  '<rect fill="#ff6b9d" width="700" height="500"/>' +
-  '<text x="350" y="260" text-anchor="middle" fill="white" font-size="60">💕</text>' +
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">' +
+  '<rect fill="#2d1155" width="400" height="400"/>' +
+  '<text x="200" y="210" text-anchor="middle" fill="#ff6b9d" font-size="80">💕</text>' +
   '</svg>'
 );
 
-function initAlbum() {
-  albumTrack.innerHTML = '';
-  albumTotal.textContent = CONFIG.albumPhotos.length;
+let filmOffset = 0;
+let filmDragging = false;
+let filmStartX = 0;
+let filmStartOffset = 0;
+let filmVelocity = 0;
+let filmAutoInterval = null;
+let filmPaused = false;
 
-  CONFIG.albumPhotos.forEach((src, i) => {
+function initFilmStrip() {
+  filmRail.innerHTML = '';
+  const total = CONFIG.albumPhotos.length;
+  
+  // Tạo các thẻ ảnh
+  for (let i = 0; i < total; i++) {
+    const item = document.createElement('div');
+    item.className = 'polaroid-frame';
+    
     const img = document.createElement('img');
-    img.src = src;
-    img.alt = 'Kỷ niệm ' + (i + 1);
+    img.src = CONFIG.albumPhotos[i];
+    img.alt = `Kỷ niệm ${i + 1}`;
     img.draggable = false;
     img.onerror = function () { this.onerror = null; this.src = PLACEHOLDER; };
-    albumTrack.appendChild(img);
+    
+    const caption = document.createElement('div');
+    caption.className = 'polaroid-caption';
+    caption.textContent = `💕 ${i + 1}`;
+    
+    item.appendChild(img);
+    item.appendChild(caption);
+    filmRail.appendChild(item);
+  }
+
+  // Sự kiện kéo thả
+  filmRail.addEventListener('pointerdown', (e) => {
+    filmDragging = true;
+    filmStartX = e.clientX;
+    filmStartOffset = filmOffset;
+    stopFilmAuto();
+    filmRail.setPointerCapture(e.pointerId);
   });
 
-  updateAlbum();
-  startAlbumAuto();
+  filmRail.addEventListener('pointermove', (e) => {
+    if (!filmDragging) return;
+    const dx = e.clientX - filmStartX;
+    filmOffset = filmStartOffset + dx;
+    updateFilmTransform();
+  });
+
+  filmRail.addEventListener('pointerup', (e) => {
+    if (filmDragging) {
+      filmDragging = false;
+      filmVelocity = 0;
+      if (!filmPaused) startFilmAuto();
+    }
+  });
+
+  // Nút bấm
+  document.getElementById('film-prev').addEventListener('click', () => {
+    filmOffset += 320;
+    updateFilmTransform();
+    stopFilmAuto();
+    if (!filmPaused) startFilmAuto();
+  });
+
+  document.getElementById('film-next').addEventListener('click', () => {
+    filmOffset -= 320;
+    updateFilmTransform();
+    stopFilmAuto();
+    if (!filmPaused) startFilmAuto();
+  });
+
+  document.getElementById('film-pause').addEventListener('click', (e) => {
+    filmPaused = !filmPaused;
+    e.target.textContent = filmPaused ? '▶' : '⏸';
+    if (filmPaused) stopFilmAuto();
+    else startFilmAuto();
+  });
+
+  updateFilmTransform();
+  startFilmAuto();
 }
 
-function updateAlbum() {
-  const total = CONFIG.albumPhotos.length;
-  albumTrack.style.transform = `translateX(-${albumIndex * 100}%)`;
-  albumCurrent.textContent = albumIndex + 1;
+function updateFilmTransform() {
+  const totalItems = CONFIG.albumPhotos.length;
+  // Giới hạn kéo
+  const maxOffset = 0;
+  const minOffset = -(totalItems - 1) * 300;
+  
+  if (filmOffset > maxOffset) filmOffset = maxOffset;
+  if (filmOffset < minOffset) filmOffset = minOffset;
+
+  filmRail.style.transform = `translateX(${filmOffset}px)`;
 }
 
-function startAlbumAuto() {
-  stopAlbumAuto();
-  albumInterval = setInterval(() => {
-    if (albumPaused) return;
-    albumIndex = (albumIndex + 1) % CONFIG.albumPhotos.length;
-    updateAlbum();
-  }, 3000); // mỗi 3 giây đổi 1 ảnh
+function startFilmAuto() {
+  stopFilmAuto();
+  if (filmPaused) return;
+  filmAutoInterval = setInterval(() => {
+    if (!filmDragging && !filmPaused) {
+      filmOffset -= 2; // Tốc độ chạy tự động
+      updateFilmTransform();
+    }
+  }, 30);
 }
 
-function stopAlbumAuto() {
-  if (albumInterval) { clearInterval(albumInterval); albumInterval = null; }
+function stopFilmAuto() {
+  if (filmAutoInterval) {
+    clearInterval(filmAutoInterval);
+    filmAutoInterval = null;
+  }
 }
-function stopAlbum() { stopAlbumAuto(); }
 
-document.getElementById('album-prev').addEventListener('click', () => {
-  albumIndex = (albumIndex - 1 + CONFIG.albumPhotos.length) % CONFIG.albumPhotos.length;
-  updateAlbum();
-});
-document.getElementById('album-next').addEventListener('click', () => {
-  albumIndex = (albumIndex + 1) % CONFIG.albumPhotos.length;
-  updateAlbum();
-});
-document.getElementById('album-pause').addEventListener('click', (e) => {
-  albumPaused = !albumPaused;
-  e.target.textContent = albumPaused ? '▶' : '⏸';
-});
+function stopFilm() {
+  stopFilmAuto();
+}
 
 /* ================================================
-   4. PHẦN SINH NHẬT: chữ gõ, thổi nến, gallery, confetti
+   4. PHẦN SINH NHẬT
    ================================================ */
 function typeMessage() {
   const el = document.getElementById('typed-message');
@@ -292,7 +349,7 @@ document.getElementById('blow-btn').addEventListener('click', () => {
   document.getElementById('blow-btn').textContent = '🎉 Chúc mừng sinh nhật!';
 });
 
-/* ---- Gallery: upload ảnh, lưu localStorage ---- */
+/* ---- Gallery ---- */
 const gallery = document.getElementById('gallery');
 const photoInput = document.getElementById('photo-upload');
 
