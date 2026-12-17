@@ -10,7 +10,6 @@
 </head>
 <body>
 
-<!-- ===== Màn hình Intro: nhấn để mở quà + bật nhạc ===== -->
 <div id="intro-overlay">
   <div class="intro-content">
     <div class="gift-box" id="gift-box">🎁</div>
@@ -20,16 +19,12 @@
   </div>
 </div>
 
-<!-- ===== Canvas 3D nền ===== -->
 <canvas id="bg3d"></canvas>
 
-<!-- ===== ALBUM ẢNH CHẠY TỰ ĐỘNG ===== -->
 <section id="album-section" class="album-section hidden">
   <h2 class="album-title">Những khoảnh khắc của chúng ta 💕</h2>
   <div class="album-scroll">
-    <div class="album-track" id="album-track">
-      <!-- Ảnh sẽ được thêm bằng JS -->
-    </div>
+    <div class="album-track" id="album-track"></div>
   </div>
   <div class="album-counter">
     <span id="album-current">1</span> / <span id="album-total">50</span>
@@ -44,7 +39,6 @@
   </button>
 </section>
 
-<!-- ===== Nội dung chính: bánh sinh nhật & lời chúc ===== -->
 <main id="main-content" class="hidden">
 
   <section class="hero">
@@ -87,10 +81,8 @@
 
 </main>
 
-<!-- ===== Nút bật/tắt nhạc ===== -->
 <button id="music-btn" class="music-btn hidden" title="Bật/tắt nhạc">🔊</button>
 
-<!-- Nhạc nền -->
 <audio id="bg-music" loop preload="auto">
   <source src="music.mp3" type="audio/mpeg">
 </audio>
