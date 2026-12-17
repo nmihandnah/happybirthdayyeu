@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chúc Mừng Sinh Nhật 💖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="intro-overlay">
+  <div class="intro-content">
+    <div class="gift-box" id="gift-box">🎁</div>
+    <h1 class="intro-title">Gửi em yêu...</h1>
+    <p>Nhấn vào hộp quà để mở 🎀</p>
+    <button id="start-btn">💌 Mở quà</button>
+  </div>
+</div>
+
+<canvas id="bg3d"></canvas>
+
+<main id="main-content" class="hidden">
+
+  <section class="hero">
+    <h1 class="glow-text">Chúc Mừng Sinh Nhật</h1>
+    <h2 class="name-text">Em Yêu 💖</h2>
+    <p id="typed-message" class="typed-text"></p>
+    <div class="cake-wrap">
+      <div class="cake" id="cake">
+        <div class="candle"><div class="flame"></div></div>
+        <div class="icing"></div>
+        <div class="layer layer-top"></div>
+        <div class="layer layer-bottom"></div>
+        <div class="plate"></div>
+      </div>
+      <button id="blow-btn" class="btn-secondary">🕯️ Thổi nến thôi!</button>
+    </div>
+  </section>
+
+  <section class="gallery-section">
+    <h2 class="section-title">Kỷ niệm của chúng ta 📸</h2>
+    <label for="photo-upload" class="upload-btn">➕ Thêm ảnh kỷ niệm</label>
+    <input type="file" id="photo-upload" accept="image/*" multiple hidden>
+    <p class="upload-hint">Lưu trong trình duyệt, lần sau mở vẫn còn 😉</p>
+    <div id="gallery" class="gallery"></div>
+  </section>
+
+  <section class="wish-section">
+    <h2 class="section-title">Lời tình yêu 💌</h2>
+    <div class="letter">
+      <p>
+        Cảm ơn em vì đã đến bên anh...<br><br>
+        Chúc em tuổi mới luôn khỏe mạnh, thật nhiều niềm vui và luôn mỉm cười nhé.
+        Dù thế giới này có ra sao, cứ nhớ rằng luôn có một người đứng sau lưng em,
+        yêu em nhiều hơn em nghĩ. ❤️
+      </p>
+      <p class="signature">— Người yêu của em</p>
+    </div>
+    <button id="confetti-btn" class="btn-primary">🎉 Bấm đi, có bất ngờ!</button>
+  </section>
+
+</main>
+
+<button id="music-btn" class="music-btn hidden" title="Bật/tắt nhạc">🔊</button>
+
+<audio id="bg-music" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
