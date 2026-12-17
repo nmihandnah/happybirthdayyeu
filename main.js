@@ -6,7 +6,7 @@ const CONFIG = {
   musicSrc: 'music.mp3',
   localStorageKey: 'birthday_photos_v1',
   albumPhotos: [
-    // THAY ĐỔI ĐƯỜNG DẪN ẢNH Ở ĐÂY — thêm 50 ảnh của bạn
+    // THAY ĐỔI ĐƯỜNG DẪN ẢNH Ở ĐÂY — thêm ảnh của bạn (bao nhiêu cũng được)
     'photo1.jpg', 'photo2.jpg', 'photo3.jpg', 'photo4.jpg', 'photo5.jpg',
     'photo6.jpg', 'photo7.jpg', 'photo8.jpg', 'photo9.jpg', 'photo10.jpg',
     'photo11.jpg', 'photo12.jpg', 'photo13.jpg', 'photo14.jpg', 'photo15.jpg',
@@ -21,7 +21,7 @@ const CONFIG = {
 };
 
 /* ================================================
-   1. SCENE 3D NỀN: tim xoay + hạt tim bay lên
+   1. SCENE 3D NỀN
    ================================================ */
 const canvas = document.getElementById('bg3d');
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -148,7 +148,7 @@ window.addEventListener('resize', () => {
 });
 
 /* ================================================
-   2. INTRO: mở quà → hiện album
+   2. Luồng chính: Mở quà → Album → Sinh nhật
    ================================================ */
 const intro = document.getElementById('intro-overlay');
 const albumSection = document.getElementById('album-section');
@@ -156,29 +156,53 @@ const mainContent = document.getElementById('main-content');
 const music = document.getElementById('bg-music');
 const musicBtn = document.getElementById('music-btn');
 
+let musicStarted = false;
+
+// --- Nhấn mở quà → hiện album ---
 document.getElementById('start-btn').addEventListener('click', () => {
   const gift = document.getElementById('gift-box');
   gift.textContent = '💖';
   gift.classList.add('opened');
   fireConfetti(1.2);
+
   setTimeout(() => {
     intro.classList.add('fade-out');
     setTimeout(() => { intro.style.display = 'none'; }, 1000);
     albumSection.classList.remove('hidden');
     musicBtn.classList.remove('hidden');
-    playMusic();
-    initAlbum();
+    startMusic();          // nhạc bật ngay từ album
+    initAlbum();           // bắt đầu chạy album
+    setTimeout(() => {
+      intro.classList.add('hidden');
+      intro.style.display = 'none';
+    }, 1100);
   }, 600);
 });
 
-function playMusic() {
+function startMusic() {
+  if (musicStarted) return;
   music.volume = 0.6;
-  music.play().then(() => { musicBtn.textContent = '🔊'; })
+  music.play().then(() => { musicBtn.textContent = '🔊'; musicStarted = true; })
     .catch(() => { musicBtn.textContent = '🔇'; });
 }
+
 musicBtn.addEventListener('click', () => {
   if (music.paused) { music.play(); musicBtn.textContent = '🔊'; }
   else { music.pause(); musicBtn.textContent = '🔇'; }
+});
+
+// --- Album xong → vào phần sinh nhật ---
+document.getElementById('album-next-section').addEventListener('click', () => {
+  stopAlbum();
+  albumSection.classList.add('fade-out');
+  setTimeout(() => {
+    albumSection.classList.add('hidden');
+    mainContent.classList.remove('hidden');
+    mainContent.classList.add('fade-in');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    typeMessage();          // bắt đầu gõ chữ
+    fireConfetti(1.5);      // ăn mừng bước sang sinh nhật
+  }, 900);
 });
 
 /* ================================================
@@ -191,16 +215,130 @@ let albumIndex = 0;
 let albumPaused = false;
 let albumInterval = null;
 
+const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500">' +
+  '<rect fill="#ff6b9d" width="700" height="500"/>' +
+  '<text x="350" y="260" text-anchor="middle" fill="white" font-size="60">💕</text>' +
+  '</svg>'
+);
+
 function initAlbum() {
-  // Tạo ảnh trong album
+  albumTrack.innerHTML = '';
+  albumTotal.textContent = CONFIG.albumPhotos.length;
+
   CONFIG.albumPhotos.forEach((src, i) => {
     const img = document.createElement('img');
     img.src = src;
     img.alt = 'Kỷ niệm ' + (i + 1);
-    img.onerror = function() {
-      // Nếu ảnh lỗi, dùng ảnh placeholder màu hồng
-      this.src = 'data:image/svg+xml,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500">' +
-        '<rect fill="%23ff6b9d" width="700" height="500"/>' +
-        '<text x="350" y="250" text-anchor="middle" fill="white" font-size="40" font-family="sans-serif">' +
-        '💕
+    img.draggable = false;
+    img.onerror = function () { this.onerror = null; this.src = PLACEHOLDER; };
+    albumTrack.appendChild(img);
+  });
+
+  updateAlbum();
+  startAlbumAuto();
+}
+
+function updateAlbum() {
+  const total = CONFIG.albumPhotos.length;
+  albumTrack.style.transform = `translateX(-${albumIndex * 100}%)`;
+  albumCurrent.textContent = albumIndex + 1;
+}
+
+function startAlbumAuto() {
+  stopAlbumAuto();
+  albumInterval = setInterval(() => {
+    if (albumPaused) return;
+    albumIndex = (albumIndex + 1) % CONFIG.albumPhotos.length;
+    updateAlbum();
+  }, 3000); // mỗi 3 giây đổi 1 ảnh
+}
+
+function stopAlbumAuto() {
+  if (albumInterval) { clearInterval(albumInterval); albumInterval = null; }
+}
+function stopAlbum() { stopAlbumAuto(); }
+
+document.getElementById('album-prev').addEventListener('click', () => {
+  albumIndex = (albumIndex - 1 + CONFIG.albumPhotos.length) % CONFIG.albumPhotos.length;
+  updateAlbum();
+});
+document.getElementById('album-next').addEventListener('click', () => {
+  albumIndex = (albumIndex + 1) % CONFIG.albumPhotos.length;
+  updateAlbum();
+});
+document.getElementById('album-pause').addEventListener('click', (e) => {
+  albumPaused = !albumPaused;
+  e.target.textContent = albumPaused ? '▶' : '⏸';
+});
+
+/* ================================================
+   4. PHẦN SINH NHẬT: chữ gõ, thổi nến, gallery, confetti
+   ================================================ */
+function typeMessage() {
+  const el = document.getElementById('typed-message');
+  el.textContent = '';
+  let i = 0;
+  const timer = setInterval(() => {
+    el.textContent += CONFIG.typedMessage[i++];
+    if (i >= CONFIG.typedMessage.length) clearInterval(timer);
+  }, 60);
+}
+
+document.getElementById('blow-btn').addEventListener('click', () => {
+  const flame = document.querySelector('.flame');
+  flame.classList.add('blown-out');
+  fireConfetti(2);
+  document.getElementById('blow-btn').textContent = '🎉 Chúc mừng sinh nhật!';
+});
+
+/* ---- Gallery: upload ảnh, lưu localStorage ---- */
+const gallery = document.getElementById('gallery');
+const photoInput = document.getElementById('photo-upload');
+
+function loadGallery() {
+  const saved = JSON.parse(localStorage.getItem(CONFIG.localStorageKey) || '[]');
+  gallery.innerHTML = '';
+  saved.forEach(src => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.className = 'gallery-img';
+    gallery.appendChild(img);
+  });
+}
+photoInput.addEventListener('change', async (e) => {
+  const files = [...e.target.files];
+  const saved = JSON.parse(localStorage.getItem(CONFIG.localStorageKey) || '[]');
+  for (const file of files) {
+    const dataUrl = await toDataUrl(file);
+    saved.push(dataUrl);
+  }
+  try {
+    localStorage.setItem(CONFIG.localStorageKey, JSON.stringify(saved));
+    loadGallery();
+  } catch (err) {
+    alert('Ảnh quá lớn, trình duyệt không lưu được 😢 Thử ảnh nhỏ hơn nhé.');
+  }
+  photoInput.value = '';
+});
+function toDataUrl(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+}
+loadGallery();
+
+/* ---- Confetti ---- */
+function fireConfetti(intensity = 1) {
+  if (typeof confetti !== 'function') return;
+  const count = Math.floor(80 * intensity);
+  confetti({
+    particleCount: count,
+    spread: 70 + intensity * 20,
+    origin: { y: 0.7 },
+    colors: ['#ff6b9d', '#a06bff', '#ffd76b', '#ffffff']
+  });
+}
+document.getElementById('confetti-btn').addEventListener('click', () => fireConfetti(2.5));

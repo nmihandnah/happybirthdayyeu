@@ -17,6 +17,8 @@ body {
 }
 .hidden { display: none !important; }
 .fade-out { opacity: 0 !important; pointer-events: none; transition: opacity 1s ease; }
+.fade-in { animation: fadeIn 1s ease forwards; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 #bg3d {
   position: fixed;
@@ -25,6 +27,7 @@ body {
   pointer-events: none;
 }
 
+/* ===== INTRO ===== */
 #intro-overlay {
   position: fixed;
   inset: 0;
@@ -70,3 +73,207 @@ body {
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-18px); }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(0); opacity: 0; }
+}
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== ALBUM ẢNH QUÁ KHỨ ===== */
+.album-section {
+  position: relative;
+  z-index: 5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  text-align: center;
+}
+.album-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--pink);
+  margin-bottom: 25px;
+  text-shadow: 0 0 20px rgba(255, 107, 157, .6);
+}
+.album-scroll {
+  width: 100%;
+  max-width: 700px;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, .5);
+}
+.album-track {
+  display: flex;
+  transition: transform .8s cubic-bezier(.25, .8, .25, 1);
+}
+.album-track img {
+  width: 100%;
+  flex-shrink: 0;
+  height: 420px;
+  object-fit: cover;
+  border-radius: 20px;
+}
+.album-counter {
+  margin-top: 15px;
+  font-size: 1.1rem;
+  opacity: .85;
+}
+.album-controls {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+.album-btn {
+  font-family: inherit;
+  font-size: 1.1rem;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background .25s, transform .25s;
+}
+.album-btn:hover { background: var(--pink); transform: scale(1.1); }
+.album-continue {
+  margin-top: 30px;
+  padding: 14px 34px;
+  font-size: 1.05rem;
+  border-radius: 50px;
+  border: none;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(255, 107, 157, .45);
+  transition: transform .25s, box-shadow .25s;
+}
+.album-continue:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(255, 107, 157, .65); }
+
+/* ===== NỘI DUNG CHÍNH ===== */
+#main-content {
+  position: relative;
+  z-index: 5;
+}
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 16px;
+}
+.glow-text {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  color: var(--pink);
+  text-shadow: 0 0 25px rgba(255, 107, 157, .8), 0 0 50px rgba(255, 107, 157, .4);
+}
+.name-text {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  color: var(--gold);
+  margin: 10px 0 20px;
+}
+.typed-text {
+  min-height: 1.8em;
+  font-size: 1.15rem;
+  opacity: .9;
+  margin-bottom: 30px;
+}
+
+/* ===== BÁNH NẾN ===== */
+.cake-wrap { text-align: center; }
+.cake {
+  position: relative;
+  width: 220px;
+  margin: 0 auto 25px;
+  animation: floatCake 3s ease-in-out infinite;
+}
+@keyframes floatCake {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.candle {
+  position: absolute;
+  left: 50%;
+  top: -55px;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 55px;
+  background: repeating-linear-gradient(45deg, #fff, #fff 6px, var(--pink) 6px, var(--pink) 12px);
+  border-radius: 4px;
+}
+.flame {
+  position: absolute;
+  left: 50%;
+  top: -26px;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 26px;
+  background: radial-gradient(circle at 50% 70%, #fff6a8 20%, #ffb84d 55%, #ff7b2e 100%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  animation: flicker .35s ease-in-out infinite alternate;
+  filter: blur(.5px) drop-shadow(0 0 12px rgba(255, 180, 80, .9));
+  transition: opacity .5s, transform .5s;
+}
+@keyframes flicker {
+  from { transform: translateX(-50%) scale(1) rotate(-2deg); }
+  to { transform: translateX(-50%) scale(1.1) rotate(2deg); }
+}
+.flame.blown-out {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-20px) scale(0);
+}
+.icing {
+  width: 220px;
+  height: 26px;
+  background: linear-gradient(#fff0f6, #ffd6e7);
+  border-radius: 50% 50% 20% 20% / 90% 90% 20% 20%;
+  position: relative;
+  z-index: 3;
+}
+.layer {
+  width: 220px;
+  background: linear-gradient(#b06a3b, #8a4a26);
+  position: relative;
+}
+.layer-top { height: 45px; border-radius: 8px 8px 0 0; }
+.layer-bottom { width: 250px; margin-left: -15px; height: 55px; border-radius: 0 0 12px 12px; }
+.plate {
+  width: 290px;
+  height: 16px;
+  margin-left: -35px;
+  background: linear-gradient(#e8e8f0, #b9b9c9);
+  border-radius: 50%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+}
+
+/* ===== NÚT CHUNG ===== */
+.btn-primary, .btn-secondary {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 14px 32px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform .25s, box-shadow .25s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color: #fff;
+  box-shadow: 0 8px 30px rgba(255, 107, 157, .45);
+}
+.btn-primary:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 40px rgba(255, 107, 157, .65); }
+.btn-secondary {
+  background: rgba
